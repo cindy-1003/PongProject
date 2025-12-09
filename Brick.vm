@@ -1,0 +1,347 @@
+function Brick.new 0
+    push constant 6
+    call Memory.alloc 1
+    pop pointer 0
+    push argument 0
+    pop this 0
+    push argument 1
+    pop this 1
+    push argument 2
+    pop this 2
+    push argument 3
+    pop this 3
+    push constant 1
+    neg
+    pop this 4
+    push argument 4
+    pop this 5
+    push pointer 0
+    return
+function Brick.update 0
+    push argument 0
+    pop pointer 0
+    push this 4
+    not
+    if-goto Brick_1
+    push this 3
+    push constant 1
+    sub
+    pop this 3
+    push this 3
+    push constant 1
+    lt
+    not
+    if-goto Brick_3
+    push constant 0
+    pop this 4
+    goto Brick_2
+label Brick_3
+label Brick_2
+    goto Brick_0
+label Brick_1
+label Brick_0
+    push constant 0
+    return
+function Brick.draw 2
+    push argument 0
+    pop pointer 0
+    push this 4
+    not
+    if-goto Brick_5
+    push constant 1
+    neg
+    call Screen.setColor 1
+    pop temp 0
+    push this 0
+    push this 1
+    push this 0
+    push this 2
+    add
+    push this 1
+    push this 2
+    add
+    call Screen.drawRectangle 4
+    pop temp 0
+    push constant 0
+    call Screen.setColor 1
+    pop temp 0
+    push this 5
+    push constant 1
+    eq
+    not
+    if-goto Brick_7
+    push this 1
+    push this 2
+    push constant 2
+    call Math.divide 2
+    add
+    pop local 1
+    push this 0
+    push constant 2
+    add
+    push local 1
+    push this 0
+    push this 2
+    add
+    push constant 2
+    sub
+    push local 1
+    push constant 1
+    add
+    call Screen.drawRectangle 4
+    pop temp 0
+    goto Brick_6
+label Brick_7
+label Brick_6
+    push this 5
+    push constant 2
+    eq
+    not
+    if-goto Brick_9
+    push this 0
+    push constant 4
+    add
+    push this 1
+    push constant 4
+    add
+    push this 0
+    push this 2
+    add
+    push constant 4
+    sub
+    push this 1
+    push this 2
+    add
+    push constant 4
+    sub
+    call Screen.drawRectangle 4
+    pop temp 0
+    goto Brick_8
+label Brick_9
+label Brick_8
+    push this 5
+    push constant 3
+    eq
+    not
+    if-goto Brick_11
+    push this 0
+    push this 2
+    push constant 2
+    call Math.divide 2
+    add
+    pop local 0
+    push this 1
+    push this 2
+    push constant 2
+    call Math.divide 2
+    add
+    pop local 1
+    push local 0
+    push constant 1
+    sub
+    push this 1
+    push constant 3
+    add
+    push local 0
+    push constant 1
+    add
+    push this 1
+    push this 2
+    add
+    push constant 3
+    sub
+    call Screen.drawRectangle 4
+    pop temp 0
+    push this 0
+    push constant 3
+    add
+    push local 1
+    push constant 1
+    sub
+    push this 0
+    push this 2
+    add
+    push constant 3
+    sub
+    push local 1
+    push constant 1
+    add
+    call Screen.drawRectangle 4
+    pop temp 0
+    goto Brick_10
+label Brick_11
+label Brick_10
+    goto Brick_4
+label Brick_5
+label Brick_4
+    push constant 0
+    return
+function Brick.erase 0
+    push argument 0
+    pop pointer 0
+    push constant 0
+    call Screen.setColor 1
+    pop temp 0
+    push this 0
+    push this 1
+    push this 0
+    push this 2
+    add
+    push this 1
+    push this 2
+    add
+    call Screen.drawRectangle 4
+    pop temp 0
+    push constant 0
+    return
+function Brick.hit 0
+    push argument 0
+    pop pointer 0
+    push argument 2
+    push this 1
+    push constant 4
+    sub
+    gt
+    push argument 2
+    push this 1
+    push this 2
+    add
+    push constant 4
+    add
+    lt
+    and
+    not
+    if-goto Brick_13
+    push argument 1
+    push this 0
+    push constant 4
+    sub
+    gt
+    push argument 1
+    push this 0
+    push this 2
+    add
+    push constant 4
+    add
+    lt
+    and
+    not
+    if-goto Brick_15
+    push constant 1
+    neg
+    return
+    goto Brick_14
+label Brick_15
+label Brick_14
+    goto Brick_12
+label Brick_13
+label Brick_12
+    push constant 0
+    return
+function Brick.getCollisionSide 4
+    push argument 0
+    pop pointer 0
+    push this 0
+    push this 2
+    push constant 2
+    call Math.divide 2
+    add
+    pop local 0
+    push this 1
+    push this 2
+    push constant 2
+    call Math.divide 2
+    add
+    pop local 1
+    push argument 1
+    push local 0
+    sub
+    pop local 2
+    push argument 2
+    push local 1
+    sub
+    pop local 3
+    push local 2
+    push constant 0
+    lt
+    not
+    if-goto Brick_17
+    push constant 0
+    push local 2
+    sub
+    pop local 2
+    goto Brick_16
+label Brick_17
+label Brick_16
+    push local 3
+    push constant 0
+    lt
+    not
+    if-goto Brick_19
+    push constant 0
+    push local 3
+    sub
+    pop local 3
+    goto Brick_18
+label Brick_19
+label Brick_18
+    push local 2
+    push local 3
+    gt
+    not
+    if-goto Brick_21
+    push constant 1
+    return
+    goto Brick_20
+label Brick_21
+label Brick_20
+    push local 2
+    push local 3
+    lt
+    not
+    if-goto Brick_23
+    push constant 2
+    return
+    goto Brick_22
+label Brick_23
+    push constant 3
+    return
+label Brick_22
+function Brick.isActive 0
+    push argument 0
+    pop pointer 0
+    push this 4
+    return
+function Brick.getLifetime 0
+    push argument 0
+    pop pointer 0
+    push this 3
+    return
+function Brick.getX 0
+    push argument 0
+    pop pointer 0
+    push this 0
+    return
+function Brick.getY 0
+    push argument 0
+    pop pointer 0
+    push this 1
+    return
+function Brick.getLength 0
+    push argument 0
+    pop pointer 0
+    push this 2
+    return
+function Brick.getType 0
+    push argument 0
+    pop pointer 0
+    push this 5
+    return
+function Brick.dispose 0
+    push argument 0
+    pop pointer 0
+    push pointer 0
+    call Memory.deAlloc 1
+    pop temp 0
+    push constant 0
+    return

@@ -1,0 +1,405 @@
+class Game {
+    /** fields **/
+    field Ball ball;
+    field Paddle paddle;
+    field Level level;
+    field int score;
+    field boolean running;
+    field boolean restart;
+    field int lives;
+    field int noise;
+
+    //  bricks
+    field Array bricks;
+    field int maxBricks;
+    field int brickCount;
+    field int spawnCounter;
+    field int spawnInterval;
+    field int brickType;
+
+    // paddle power time
+    field int paddlePowerTimer;
+    field int paddleOriginalWidth;
+    field boolean paddlePowerActive;
+
+    constructor Game new(){
+        let level = Level.new();
+        do level.start();
+
+        // initial ball
+        let ball = Ball.new(256, 120, level.getBallVx(), level.getBallVy());
+
+        // initial paddle
+        let paddle = Paddle.new(256 - (level.getPaddleWidth() / 2), 225, level.getPaddleWidth());
+
+        let score = 0;
+        let running = true;
+        let restart = true;
+        let lives = level.getLives();
+        let noise = 123;
+        let paddleOriginalWidth = level.getPaddleWidth();
+
+        // brick
+        let maxBricks = 10;
+        let bricks = Array.new(maxBricks);
+        let brickCount = 0;
+        let spawnCounter = 0;
+        let spawnInterval = 150; // every 150 loop create a brick
+        return this;
+    }
+
+    method void printScore(){
+        do Output.moveCursor(22, 7);
+        do Output.printInt(score);
+        return;
+    }
+    method void printLive(){
+        var int i;
+        let i = 0;
+        do Output.moveCursor(22, 19);
+        while(i < 5){
+            do Output.printChar(32);
+            let i = i + 1;
+        }
+        do Output.moveCursor(22, 19);
+        let i = 0;
+        while(i < lives){
+            do Output.printChar(42);
+            let i = i + 1;
+        }
+        return;
+    }
+
+    // update paddle power time
+    method void updatePaddlePower(){
+        if(paddlePowerActive){
+            let paddlePowerTimer = paddlePowerTimer - 1;
+            if(paddlePowerTimer < 1){
+                // restore original paddle width
+                do paddle.setWidth(paddleOriginalWidth);
+                let paddlePowerActive = false;
+            }
+        }
+        return;
+    }
+
+    // new spawn
+    method void spawnBrick(){
+        var int i;
+        var int emptySlot;
+        var int rx, ry, rlife, rtype, rlen;
+        var Brick newBrick;
+        var Brick brick;
+        var int seed;
+        var int typeRandom;
+
+        let emptySlot = -1;
+        let i = 0;
+
+        while(i < maxBricks){
+            let brick = bricks[i];
+            if(brick = 0){
+                let emptySlot = i;
+                let i = maxBricks;
+            }
+            else{
+                if(~(brick.isActive())){
+                    let emptySlot = i;
+                    let i = maxBricks;
+                }
+            }
+            let i = i + 1;
+        }
+        if(~(emptySlot = -1)){
+            let seed = (score * 13 + spawnCounter * 7) + (ball.getX() * 3) + (paddle.getX() * 5) + (ball.getY() * 11);
+            
+            let rx = 50 + ((seed * 17) - ((seed * 17 / 350) * 350));
+            let ry = 30 + ((seed * 23) - ((seed * 23 / 150) * 150));
+            let rlife = 300 + ((seed * 19) - ((seed * 19 / 300) * 300));
+            let typeRandom = (seed * 31) - ((seed * 31 / 10) * 10); // about 50% hinder brick
+            
+            if(typeRandom < 4){
+                let rtype = 0;
+                let rlen = 10;
+            }
+            else{
+                let rtype = 1 + ((seed * 7) - ((seed * 7 / 3) * 3));
+                let rlen = 14;// larger than hinder brick
+            }
+            let brick = bricks[emptySlot];
+            if(~(brick = 0)){
+                do brick.dispose();
+            }
+
+            let newBrick = Brick.new(rx, ry, rlen, rlife, rtype);
+            let bricks[emptySlot] = newBrick;
+            let brickCount = brickCount + 1;
+        }
+        return;
+    }
+
+    method void updateBricks(){
+        var int i;
+        var Brick brick;
+        let i = 0;
+        while(i < maxBricks){
+            if(~(bricks[i] = 0)){
+                let brick = bricks[i];
+                if(brick.isActive()){
+                    do brick.update();
+
+                    if(~(brick.isActive())){
+                        do brick.erase();
+                    }
+                }
+            }
+            let i = i + 1;
+        }
+        return;
+    }
+
+    method void drawBricks(){
+        var int i;
+        var Brick brick;
+
+        let i = 0;
+        while(i < maxBricks){
+            if(~(bricks[i] = 0)){
+                let brick = bricks[i];
+                if(brick.isActive()){
+                    do brick.draw();
+                }
+            }
+            let i = i + 1;
+        }
+        return;
+    }
+
+    method void checkBrickCollisions(){
+        var int i;
+        var Brick brick;
+        var int collisionSide;
+        var int currentWidth;
+
+        let i = 0;
+        while(i < maxBricks){
+            if(~(bricks[i] = 0)){
+                let brick = bricks[i];
+                if(brick.isActive()){
+                    if(brick.hit(ball.getX(), ball.getY())){
+                        let brickType = brick.getType();
+                        let collisionSide = brick.getCollisionSide(ball.getX(), ball.getY(), ball.getdx(), ball.getdy());
+
+                        if(collisionSide = 1){
+                            do ball.reverseX();
+                        }
+                        if(collisionSide = 2){
+                            do ball.reverseY();
+                        }
+                        else{
+                            do ball.reverseX();
+                            do ball.reverseY();
+                        }
+
+                        if(brickType = 1){
+                            let currentWidth = paddle.getWidth();
+                            if(currentWidth < 100){
+                                do paddle.setWidth(currentWidth + 15);
+                                let paddlePowerTimer = 200;
+                                let paddlePowerActive = true;
+                            }
+                        }
+                        if(brickType = 2){
+                            let currentWidth = paddle.getWidth();
+                            if(currentWidth > 30){
+                                do paddle.setWidth(currentWidth - 15);
+                                let paddlePowerTimer = 200;
+                                let paddlePowerActive = true;
+                            }
+                        }
+                        if(brickType = 3){
+                            if(lives < 5){
+                                let lives = lives + 1;
+                            }
+                        }
+                        do brick.erase();
+                        do brick.dispose();
+                        let bricks[i] = 0;
+                        let brickCount = brickCount - 1;
+                        return;
+                    }
+                }
+            }
+            let i = i + 1;
+        }
+        return;
+    }
+
+    //** game loop **/
+    method void run(){
+        var int bx;
+        var int by;
+        var int r;
+        var int oldBallX;
+        var int oldBallY;
+        var int oldPadX;
+        var int oldPadY;
+        
+        var int key;
+
+        do Screen.clearScreen();
+
+        // draw underline
+        do Screen.setColor(true);
+        do Screen.drawRectangle(0, 235, 511, 240);
+
+        // draw score and live column
+        do Output.moveCursor(22, 0);
+        do Output.printString("Score: ");
+        do Output.moveCursor(22, 12);
+        do Output.printString("Lives: ");
+
+        // draw ball and paddle
+        do paddle.draw();
+        do ball.draw();
+
+        // record initial position
+        let oldBallX = ball.getX();
+        let oldBallY = ball.getY();
+        let oldPadX = paddle.getX();
+        let oldPadY = paddle.getY();
+
+        while (running) {
+            // let noise = noise + (ball.getX() + ball.getY() + score * 3 + spawnCounter * 7);
+            let spawnCounter = spawnCounter + 1;
+            if(spawnCounter > spawnInterval){
+                do spawnBrick();
+                let spawnCounter = 0;
+            }
+
+            do updateBricks();
+            do updatePaddlePower();
+
+            // erase old ball
+            do Screen.setColor(false);
+            do Screen.drawCircle(oldBallX, oldBallY, 4);
+
+            // erase old paddle
+            do Screen.drawRectangle(oldPadX, oldPadY, oldPadX + paddle.getWidth(), oldPadY + paddle.getHeight());
+
+            // --- update input & physics ---
+            do paddle.update();
+            let r = ball.update();
+
+            // check game over first
+            if (r = -1) {
+                //do level.minusLive();
+                let lives = lives - 1;
+                if(lives > 0){
+                    // reset ball at center
+                    do ball.dispose();
+                    let ball = Ball.new(256, 120, level.getBallVx(), level.getBallVy());
+                    
+                    // reset paddle position
+                    do paddle.dispose();
+                    let paddle = Paddle.new(256 - (level.getPaddleWidth() / 2), 225, level.getPaddleWidth());
+                }
+                else{
+                    let running = false;
+                }
+            } else {
+                do checkBrickCollisions();
+                // safe collision test only when ball did not go out
+                if (paddle.hit(ball.getX(), ball.getY(), ball.getdy())) {
+                    do ball.reverseY();
+                    // place ball above paddle sufficiently to avoid re-collision
+                    do ball.resetY(paddle.getY() - 7);
+                    let score = score + 1;
+                    
+                    // speed up every 3 points
+                    if((score / 3) * 3 = score){
+                        do ball.speedUp();
+                    }
+                    
+                }
+            }
+
+            // draw underline (re-draw static parts if needed)
+            do Screen.setColor(true);
+            do Screen.drawRectangle(0, 235, 511, 240);
+
+            // draw new paddle & ball
+            do paddle.draw();
+            do ball.draw();
+            do drawBricks();
+
+            // show score and lives
+            do printScore();
+            do printLive();
+
+            // record new old positions for next frame
+            let oldBallX = ball.getX();
+            let oldBallY = ball.getY();
+            let oldPadX  = paddle.getX();
+            let oldPadY  = paddle.getY();
+
+            do Sys.wait(15);
+        }
+
+        // show game over
+        do Screen.clearScreen();
+        do Output.moveCursor(10, 27);
+        do Output.printString("GAME OVER");
+        do Output.moveCursor(12, 25);
+        do Output.printString("Final Score: ");
+        do Output.printInt(score);
+        do Sys.wait(3000);
+        
+        // restart
+        do Screen.clearScreen();
+        do Output.moveCursor(10, 25);
+        do Output.printString("Tap r to restart");
+        do Output.moveCursor(12, 25);
+        do Output.printString("Tap f to finish");
+
+        // wait for valid key
+        let key = 0;
+        while(~((key = 114) | (key = 102))){
+            let key = Keyboard.keyPressed();
+            do Sys.wait(5);
+        }
+        if(key = 114){ // r
+            let restart = true;
+        }
+        if(key = 102){ // f
+            let restart = false;
+            do Screen.clearScreen();
+            do Output.moveCursor(11, 20);
+            do Output.printString("Thanks for your playing!");
+        }
+
+        return;
+    }
+
+    method boolean getRestart(){return restart;}
+
+    method void dispose(){
+        var int i;
+        var Brick brick;
+
+        let i = 0;
+        while(i < maxBricks){
+            let brick = bricks[i];
+            if(~(brick = 0)){
+                do brick.dispose();
+            }
+            let i = i + 1;
+        }
+        do bricks.dispose();
+        do ball.dispose();
+        do paddle.dispose();
+        do level.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+}

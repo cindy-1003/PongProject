@@ -1,0 +1,110 @@
+class Paddle{
+    /** fields **/
+    field int x; // x of left-up
+    field int y; // y of left-up
+    field int width;
+    field int height;
+
+    /** constructor **/
+    constructor Paddle new(int startX, int startY, int startWidth){
+        let x = startX;
+        let y = startY;
+        let width = startWidth;
+        let height = 5;
+
+        return this;
+    }
+
+    // player use left and right to control the paddle
+    method void update(){
+        var int key;
+
+        let key = Keyboard.keyPressed();
+
+        if(key = 130){
+            let x = x - 4;
+        }
+
+        if(key = 132){
+            let x = x + 4;
+        }
+
+        // boundary
+        if(x < 0){
+            let x = 0;
+        }
+        if(x + width > 511){
+            let x = 511 - width;
+        }
+
+        return;
+    }
+
+    // draw the paddle
+    method void draw(){
+        do Screen.setColor(true);
+        do Screen.drawRectangle(x, y, x + width, y + height);
+        return;
+    }
+
+    // check if hit
+    method boolean hit(int bx, int by, int dy){
+        // ball should go down
+        if(dy < 0){ return false; }
+
+        // when the ball is near the upper part of the paddle
+        if((by > (y - 6)) & (by < (y + height + 5))) {
+            if((bx > (x - 3)) & (bx < (x + width + 3))){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // set width (for power brick type 1 and 2)
+    method void setWidth(int newWidth){
+        var int ex1, ey1, ex2, ey2;
+        let ex1 = x;
+        let ex2 = x + width;
+        let ey1 = y;
+        let ey2 = y + height;
+        if(ex1 < 0){
+            let ex1 = 0;
+        }
+        if(ex2 > 511){
+            let ex2 = 511;
+        }
+        if(ey1 < 0){
+            let ey1 = 0;
+        }
+        if(ey2 > 255){
+            let ey2 = 255;
+        }
+
+        // erase old paddle
+        do Screen.setColor(false);
+        do Screen.drawRectangle(ex1, ey1, ex2, ey2);
+
+        let x = x + ((width - newWidth) / 2);
+        let width = newWidth;
+
+        if(x < 0){
+            let x = 0;
+        }
+        if(x + width > 511){
+            let x = 511 - width;
+        }
+        return;
+    }
+
+    // getters
+    method int getX() { return x;}
+    method int getY() { return y;}
+    method int getWidth() { return width;}
+    method int getHeight() { return height;}
+
+    method void dispose(){
+        do Memory.deAlloc(this);
+        return;
+    }
+}

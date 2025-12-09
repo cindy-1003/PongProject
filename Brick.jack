@@ -1,0 +1,109 @@
+class Brick{
+    field int x;
+    field int y;
+    field int length;
+    field int lifetime;
+    field boolean active;
+    field int powerType;// 0 for hinder brick // 1 for longer paddle // 2 for shorter paddle // 3 for additional life
+
+    constructor Brick new(int startX, int startY, int len, int life, int type){
+        let x = startX;
+        let y = startY;
+        let length = len;
+        let lifetime = life;
+        let active = true;
+        let powerType = type;
+        return this;
+    }
+
+    // update
+    method void update(){
+        if(active){
+            let lifetime = lifetime - 1;
+            if(lifetime < 1){
+                let active = false;
+            }
+        }
+        return;
+    }
+
+    // draw brick
+    method void draw(){
+        var int cx, cy;
+        if(active){
+            do Screen.setColor(true);
+            // outer frame
+            do Screen.drawRectangle(x, y, x + length, y + length);
+            
+            // inner icon
+            do Screen.setColor(false);
+            if(powerType = 1){
+                let cy = y + (length / 2);
+                do Screen.drawRectangle(x + 2, cy, x + length - 2, cy + 1);
+            }
+            if(powerType = 2){
+                do Screen.drawRectangle(x + 4, y + 4, x + length - 4, y + length - 4);
+            }
+            if(powerType = 3){
+                let cx = x + (length / 2);
+                let cy = y + (length / 2);
+                do Screen.drawRectangle(cx - 1, y + 3, cx + 1, y + length - 3);
+                do Screen.drawRectangle(x + 3, cy - 1, x + length - 3, cy + 1);
+            }
+        }
+        return;
+    }
+
+    // erase brick
+    method void erase(){
+        do Screen.setColor(false);
+        do Screen.drawRectangle(x, y, x + length, y + length);
+        return;
+    }
+
+    // check collision
+    method boolean hit(int bx, int by){
+        // when the ball is near the upper part of the paddle
+        if((by > (y - 4)) & (by < (y + length + 4))) {
+            if((bx > (x - 4)) & (bx < (x + length + 4))){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // check collide direction
+    method int getCollisionSide(int bx, int by, int dx, int dy){
+        var int centerX;
+        var int centerY;
+        var int deltaX;
+        var int deltaY;
+
+        let centerX = x + (length / 2);
+        let centerY = y + (length / 2);
+
+        let deltaX = bx - centerX;
+        let deltaY = by - centerY;
+
+        if(deltaX < 0){let deltaX = 0 - deltaX;}
+        if(deltaY < 0){let deltaY = 0 - deltaY;}
+
+        if(deltaX > deltaY){return 1;}// left right
+        if(deltaX < deltaY){return 2;}// up down
+        else{return 3;}//corner
+    }
+
+    // getters
+    method boolean isActive(){return active;}
+    method int getLifetime(){return lifetime;}
+    method int getX(){return x;}
+    method int getY(){return y;}
+    method int getLength(){return length;}
+    method int getType(){return powerType;}
+
+    // dispose
+    method void dispose(){
+        do Memory.deAlloc(this);
+        return;
+    }
+}

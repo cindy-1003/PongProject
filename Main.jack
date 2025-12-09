@@ -1,0 +1,17 @@
+class Main {
+    function void main(){
+        var Game game;
+        
+        // do Screen.init();
+        let game = Game.new();
+        do game.run();
+        while(game.getRestart()){
+            do game.dispose();
+            let game = Game.new();
+            do game.run();
+        }
+        do game.dispose();
+
+        return;
+    }
+}

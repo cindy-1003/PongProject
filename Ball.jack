@@ -1,0 +1,117 @@
+class Ball{
+    /** fields **/
+    field int x; // x-position
+    field int y; // y-position
+    field int dx; // x-velocity (right as positive)
+    field int dy; // y-velocity (down as positive)
+    //field int basedx;
+    //field int basedy;
+
+    /** constructor **/
+    constructor Ball new(int startX, int startY, int vx, int vy){
+        let x = startX;
+        let y = startY;
+        let dx = vx; // intial speed, can be modified
+        let dy = vy;
+        //let basedx = vx;
+        //let basedy = vy;
+        return this;
+    }
+
+    // update ball
+    method int update(){
+        // move
+        let x = x + dx;
+        let y = y + dy;
+
+        // margin and reflect and score count
+        if(x < 5){
+            let dx = 0 - dx;
+            let x = 5 + (5 - x);
+        }
+        if(x > 506){
+            let dx = 0 - dx;
+            let x = 506 - (x - 506);
+        }
+        if(y < 5){
+            let dy = 0 - dy;
+            let y = 5 + (5 - y);
+        }
+        if(y > 235){ // game over
+            return -1;
+        }
+        else {return 0;}
+    }
+
+    
+    method void speedUp(){
+        if(dx > 0){
+            let dx = dx + 1;
+        }
+        else{
+            let dx = dx - 1;
+        }
+
+        if(dy > 0){
+            let dy = dy + 1;
+        }
+        else{
+            let dy = dy - 1;
+        }
+
+        // limit max speed
+        if(dx > 4){let dx = 4;}
+        if(dx < -4){let dx = -4;}
+        if(dy > 4){let dy = 4;}
+        if(dy < -4){let dy = -4;}
+
+        return;
+    }
+
+    /*
+    method void resetSpeed(){
+        let dx = basedx;
+        let dy = basedy;
+        return;
+    }
+    */
+    
+    method void resetY(int padY){
+        let y = padY - 4;
+        return;
+    }
+
+    // draw the ball
+    method void draw(){
+        if((x > 3) & (x < 508) & (y > 3) & (y < 240)){
+            do Screen.setColor(true);
+            do Screen.drawCircle(x, y, 3);
+        }
+        
+        return;
+    }
+
+    // getters
+    method int getX() { return x;}
+    method int getY() { return y;}
+    method int getdx() { return dx;}
+    method int getdy() { return dy;}
+
+    // reverse x direction (for paddle collision)
+    method void reverseX(){
+        let dx = 0 - dx;
+        return;
+    }
+
+    // reverse y direction (in case we need it)
+    method void reverseY(){
+        let dy = 0 - dy;
+        return;
+    }
+
+    // dispose
+    method void dispose(){
+        do Memory.deAlloc(this);
+        return;
+    }
+}
